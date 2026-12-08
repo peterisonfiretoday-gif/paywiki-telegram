@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Digital currency">
+  <title>Digital currency</title>
+  <rect x="1" y="1" width="46" height="46" rx="6" fill="#f1f3f5"/>
+  <g fill="none" stroke="#5b6573" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="24" r="13"/>
+    <path d="M20 17h6a3.5 3.5 0 0 1 0 7h-6zM20 24h7a3.5 3.5 0 0 1 0 7h-7zM20 17v14M22 14v3M26 14v3M22 31v3M26 31v3"/>
+  </g>
+</svg>

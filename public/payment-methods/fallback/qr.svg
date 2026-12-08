@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="QR payment">
+  <title>QR payment</title>
+  <rect x="1" y="1" width="46" height="46" rx="6" fill="#f1f3f5"/>
+  <g fill="none" stroke="#5b6573" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="11" y="11" width="10" height="10" rx="1"/>
+    <rect x="27" y="11" width="10" height="10" rx="1"/>
+    <rect x="11" y="27" width="10" height="10" rx="1"/>
+    <path d="M27 27h4v4M37 27v0M33 33h4v4M27 35v2"/>
+  </g>
+</svg>

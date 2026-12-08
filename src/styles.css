@@ -1,0 +1,331 @@
+@import 'tailwindcss';
+
+/* The static pages are exported from the site as HTML with the site's class names. */
+@source '../public/data/pages';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('./assets/fonts/Archivo.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./assets/fonts/JetBrainsMono.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./assets/fonts/Newsreader-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./assets/fonts/Newsreader-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./assets/fonts/Newsreader-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./assets/fonts/Newsreader-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* pay.wiki tokens, copied from the site's globals.css (Signal teal on cool paper / night). */
+:root {
+  --background: 202 5% 96%;
+  --card: 200 5% 99%;
+  --foreground: 214 12% 14%;
+  --primary: 214 12% 14%;
+  --primary-foreground: 200 5% 99%;
+  --secondary: 210 6% 91%;
+  --secondary-foreground: 214 12% 20%;
+  --accent: 197 87% 29%;
+  --accent-foreground: 200 5% 99%;
+  --muted: 210 6% 91%;
+  --muted-foreground: 210 6% 38%;
+  --border: 210 5% 88%;
+  --input: 210 5% 84%;
+  --ring: 197 87% 29%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --radius: 0.25rem;
+
+  --map-bg: oklch(0.985 0.002 240);
+  --map-ocean: #d3e0e7;
+  --map-b1: oklch(0.915 0.004 240);
+  --map-b2: oklch(0.88 0.028 197);
+  --map-b3: oklch(0.79 0.055 197);
+  --map-b4: oklch(0.67 0.085 197);
+  --map-b5: oklch(0.52 0.11 197);
+  --mix-0: oklch(0.52 0.11 197);
+  --mix-1: oklch(0.62 0.085 197);
+  --mix-2: oklch(0.71 0.06 197);
+  --mix-3: oklch(0.79 0.04 197);
+  --mix-4: oklch(0.85 0.025 200);
+  --mix-5: oklch(0.89 0.015 220);
+  --mix-6: oklch(0.92 0.008 240);
+  --mix-7: oklch(0.95 0.005 240);
+
+  --font-archivo: 'Archivo';
+  --font-newsreader: 'Newsreader';
+  --font-jetbrains-mono: 'JetBrains Mono';
+
+  /* Telegram viewport and safe areas, with browser fallbacks. */
+  --safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --safe-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --header-h: 48px;
+  --tabbar-h: 56px;
+  --action-h: 0px;
+}
+
+.dark {
+  --background: 216 13% 10%;
+  --card: 216 12% 13%;
+  --foreground: 204 4% 95%;
+  --primary: 204 4% 95%;
+  --primary-foreground: 216 13% 10%;
+  --secondary: 216 11% 17%;
+  --secondary-foreground: 210 5% 83%;
+  --accent: 197 70% 48%;
+  --accent-foreground: 210 16% 14%;
+  --muted: 216 11% 19%;
+  --muted-foreground: 216 6% 65%;
+  --border: 216 10% 30%;
+  --input: 216 10% 28%;
+  --ring: 197 70% 48%;
+  --destructive: 0 62.8% 40%;
+  --destructive-foreground: 0 0% 100%;
+
+  --map-bg: oklch(0.205 0.012 240);
+  --map-ocean: #0c1722;
+  --map-b1: oklch(0.275 0.008 240);
+  --map-b2: oklch(0.34 0.03 197);
+  --map-b3: oklch(0.44 0.055 197);
+  --map-b4: oklch(0.57 0.085 197);
+  --map-b5: oklch(0.72 0.105 197);
+  --mix-0: oklch(0.74 0.11 197);
+  --mix-1: oklch(0.62 0.09 197);
+  --mix-2: oklch(0.52 0.075 197);
+  --mix-3: oklch(0.43 0.055 197);
+  --mix-4: oklch(0.37 0.035 210);
+  --mix-5: oklch(0.32 0.02 220);
+  --mix-6: oklch(0.28 0.014 240);
+  --mix-7: oklch(0.24 0.013 240);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, 'Courier New', monospace;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: hsl(var(--border));
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: hsl(var(--background));
+  }
+  body {
+    margin: 0;
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+    min-height: var(--tg-viewport-stable-height, 100dvh);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.2;
+  }
+  button {
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  a {
+    touch-action: manipulation;
+  }
+  /* Touch devices zoom into inputs under 16px; the site forces 16px as well. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: hsl(var(--accent) / 0.25);
+  }
+}
+
+/* Logos keep a light backing in the dark theme, as on the site. */
+.logo-tile {
+  background-color: hsl(var(--card));
+}
+.dark .logo-tile {
+  background-color: oklch(0.93 0.004 240);
+}
+
+.ink-plate {
+  background-color: oklch(0.19 0.012 240);
+  color: oklch(0.97 0.003 240);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+/* Horizontal chip rails scroll without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Pressed state for rows and cards: the app answers a touch at once. */
+.press {
+  transition: background-color 120ms ease, opacity 120ms ease, transform 120ms ease;
+}
+.press:active {
+  background-color: hsl(var(--secondary) / 0.7);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.anim-sheet {
+  animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.anim-fade {
+  animation: fade-in 160ms ease-out;
+}
+.anim-page {
+  animation: page-in 180ms ease-out;
+}
+.skeleton {
+  background: hsl(var(--secondary));
+  border-radius: 3px;
+  animation: pulse-soft 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-sheet,
+  .anim-fade,
+  .anim-page,
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Pages exported from the site: keep their markup, fit them to the phone. */
+.site-page .min-h-screen {
+  min-height: 0;
+}
+.site-page .container {
+  max-width: none;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: 1rem;
+}
+.site-page .flex.divide-x > div {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}
+.site-page h1 {
+  font-size: 28px;
+  line-height: 1.1;
+}
+.site-page table {
+  font-size: 13px;
+}
+.site-page a {
+  overflow-wrap: anywhere;
+}

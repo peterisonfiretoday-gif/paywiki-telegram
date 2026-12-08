@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#1D2126" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <title>pay.wiki</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+    <script>
+      // Paint the right theme before the first frame: stored choice, else Telegram, else the OS.
+      ;(function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('pw.state.v1') || '{}')
+          var t = (s.settings && s.settings.theme) || 'system'
+          var tg = window.Telegram && window.Telegram.WebApp
+          var sys =
+            tg && tg.initData
+              ? tg.colorScheme
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark'
+          if ((t === 'system' ? sys : t) === 'dark') document.documentElement.classList.add('dark')
+        } catch (e) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

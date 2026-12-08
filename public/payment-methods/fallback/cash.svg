@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Cash">
+  <title>Cash</title>
+  <rect x="1" y="1" width="46" height="46" rx="6" fill="#f1f3f5"/>
+  <g fill="none" stroke="#5b6573" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="15" width="32" height="18" rx="2"/>
+    <circle cx="24" cy="24" r="4"/>
+    <path d="M12 19.5v0M36 28.5v0"/>
+  </g>
+</svg>

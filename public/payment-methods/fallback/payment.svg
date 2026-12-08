@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Payment method">
+  <title>Payment method</title>
+  <rect x="1" y="1" width="46" height="46" rx="6" fill="#f1f3f5"/>
+  <g fill="none" stroke="#5b6573" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20h20l-5-5M36 28H16l5 5"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Bill payment">
+  <title>Bill payment</title>
+  <rect x="1" y="1" width="46" height="46" rx="6" fill="#f1f3f5"/>
+  <g fill="none" stroke="#5b6573" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 9h20v30l-3.3-2-3.4 2-3.3-2-3.3 2-3.4-2L14 39z"/>
+    <path d="M19 17h10M19 23h10M19 29h6"/>
+  </g>
+</svg>
