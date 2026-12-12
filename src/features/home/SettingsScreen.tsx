@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useData } from '@/lib/data'
+import { useData, useDataSource } from '@/lib/data'
+import { useSession, type SessionState } from '@/lib/session'
 import { resetState, setState, useStore, type ThemeChoice } from '@/lib/store'
 import { shortDate } from '@/lib/format'
 import { addToHomeScreen, canAddToHome, canFullscreen, cloud, confirmDialog, haptic, homeScreenStatus, inTelegram, tg, tgUser } from '@/tg/telegram'
@@ -14,6 +15,9 @@ export default function SettingsScreen() {
   }, [])
   const patch = (p: Partial<typeof settings>) => setState((s) => ({ settings: { ...s.settings, ...p } }))
   const user = tgUser()
+  const source = useDataSource()
+  const session = useSession()
+  const live = meta.source === 'live'
 
   return (
     <Page>
@@ -97,17 +101,33 @@ export default function SettingsScreen() {
         <MonoLabel className="mb-2 block">About this prototype</MonoLabel>
         <KeyValue
           rows={[
-            { label: 'Data', value: `Sample snapshot, ${shortDate(meta.snapshotAt)}` },
-            { label: 'Methods', value: `${meta.sample.methods} of ${meta.catalogue.methods}` },
-            { label: 'Banks', value: `${meta.sample.banks} of ${meta.catalogue.banks}` },
-            { label: 'News', value: `${meta.sample.news} of ${meta.catalogue.news}` },
+            { label: 'Data', value: live ? `Live, loaded ${shortDate(meta.liveAt ?? meta.snapshotAt)}` : `Sample snapshot, ${shortDate(meta.snapshotAt)}` },
+            { label: 'Methods', value: live ? String(meta.catalogue.methods) : `${meta.sample.methods} of ${meta.catalogue.methods}` },
+            { label: 'Banks', value: live ? String(meta.catalogue.banks) : `${meta.sample.banks} of ${meta.catalogue.banks}` },
+            { label: 'News', value: live ? String(meta.catalogue.news) : `${meta.sample.news} of ${meta.catalogue.news}` },
             { label: 'Countries', value: String(meta.countries.total) },
-            { label: 'Database', value: 'Not connected' },
+            { label: 'Database', value: source === 'live' ? 'pay.wiki production (read only)' : source === 'pending' ? 'Connecting…' : 'Not connected' },
             { label: 'Signed in as', value: user ? `${user.first_name}${user.username ? ` (@${user.username})` : ''}` : 'Guest (browser preview)' },
+            { label: 'Sign-in check', value: sessionLabel(session) },
             { label: 'Telegram', value: inTelegram && tg ? `${tg.platform} · Bot API ${tg.version}` : 'Not inside Telegram' },
           ]}
         />
       </section>
     </Page>
   )
+}
+
+function sessionLabel(s: SessionState): string {
+  switch (s.status) {
+    case 'outside':
+      return 'Not inside Telegram'
+    case 'checking':
+      return 'Checking…'
+    case 'verified':
+      return 'Verified by the server'
+    case 'rejected':
+      return `Refused (${s.reason})`
+    case 'unavailable':
+      return 'Server not reachable'
+  }
 }

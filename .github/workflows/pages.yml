@@ -24,7 +24,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
+        env:
+          # Public by design (RLS guards the data). Unset = the app stays on the bundled snapshot.
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_TG_BOT: ${{ vars.VITE_TG_BOT }}
+          VITE_TG_APP: ${{ vars.VITE_TG_APP }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

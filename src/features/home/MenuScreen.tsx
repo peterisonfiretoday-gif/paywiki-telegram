@@ -135,7 +135,7 @@ export default function MenuScreen() {
         ]}
       />
       <p className="text-[12px] leading-relaxed text-muted-foreground">
-        pay.wiki mini app · prototype 0.1 · sample data as of {shortDate(meta.snapshotAt)}
+        pay.wiki mini app · prototype 0.1 · {meta.source === 'live' ? 'live data' : `sample data as of ${shortDate(meta.snapshotAt)}`}
       </p>
     </Page>
   )

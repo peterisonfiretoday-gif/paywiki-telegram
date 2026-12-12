@@ -1,8 +1,14 @@
 /**
- * Bundled sample data. Nothing here talks to a database: every dataset is a JSON file under
- * public/data, fetched once and cached for the session.
+ * Datasets, fetched once and cached for the session.
+ *
+ * With a publishable key in the build (VITE_SUPABASE_PUBLISHABLE_KEY), methods, banks, countries'
+ * counts, news, rates, status and meta are read live from production Supabase (src/lib/live). Every
+ * other dataset, and every live one whose request fails, comes from the bundled snapshot in
+ * public/data. `dataSource()` says which one the app is on.
  */
-import { use } from 'react'
+import { use, useSyncExternalStore } from 'react'
+import { LIVE_ENABLED } from './live/config'
+import { isLiveKey, loadLive } from './live'
 import type { Bank, Country, Currency, DataMap, DenominationBundle, Method } from './types'
 
 const BASE = import.meta.env.BASE_URL
@@ -42,8 +48,61 @@ function fetchText(file: string): Promise<string> {
   return p
 }
 
-export function load<K extends keyof DataMap>(key: K): Promise<DataMap[K]> {
+/** The bundled snapshot of a dataset, whatever the live setting. */
+export function loadBundled<K extends keyof DataMap>(key: K): Promise<DataMap[K]> {
   return fetchJson<DataMap[K]>(`${key}.json`)
+}
+
+// ── which source each dataset came from ──────────────────────────────────────────────────────────
+
+export type DataSource = 'live' | 'snapshot' | 'pending'
+const sources = new Map<string, 'live' | 'snapshot'>()
+const listeners = new Set<() => void>()
+let sourceVersion = 0
+
+function setSource(key: string, source: 'live' | 'snapshot') {
+  if (sources.get(key) === source) return
+  sources.set(key, source)
+  sourceVersion++
+  listeners.forEach((l) => l())
+}
+
+/** 'live' once the catalogue came from the database, 'snapshot' if it fell back or live is off. */
+export function dataSource(): DataSource {
+  if (!LIVE_ENABLED) return 'snapshot'
+  return sources.get('methods') ?? 'pending'
+}
+
+export function useDataSource(): DataSource {
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => sourceVersion,
+  )
+  return dataSource()
+}
+
+const liveCache = new Map<string, Promise<unknown>>()
+
+export function load<K extends keyof DataMap>(key: K): Promise<DataMap[K]> {
+  if (!LIVE_ENABLED || !isLiveKey(key)) return loadBundled(key)
+  let p = liveCache.get(key) as Promise<DataMap[K]> | undefined
+  if (!p) {
+    p = (loadLive(key, (k) => fetchJson(`${k}.json`)) as Promise<DataMap[K]>)
+      .then((v) => {
+        setSource(key, 'live')
+        return v
+      })
+      .catch((err) => {
+        console.warn(`[live] ${key}: falling back to the snapshot`, err)
+        setSource(key, 'snapshot')
+        return loadBundled(key)
+      })
+    liveCache.set(key, p)
+  }
+  return p
 }
 
 /** Suspends until the dataset is loaded. Wrap the screen in <Suspense> (the shell already does). */

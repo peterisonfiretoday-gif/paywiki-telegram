@@ -1,4 +1,4 @@
-/** Shapes of the bundled sample data in public/data (written by scripts/export-data.ts). */
+/** Shapes of the app's datasets: the bundled snapshot in public/data and the live mappers in src/lib/live. */
 
 export type CapabilityValue = 'Yes' | 'Partial' | 'No' | 'Unknown' | 'N/A'
 export type CapabilityKey = 'recurring' | 'refunds' | 'chargebacks' | 'payouts'
@@ -315,6 +315,10 @@ export interface FlowCatalogItem {
 }
 
 export interface Meta {
+  /** Set on the live meta; the bundled file has none (= snapshot). */
+  source?: 'live' | 'snapshot'
+  /** When the live data was read (live meta only). */
+  liveAt?: string
   snapshotAt: string
   generatedAt: string
   catalogue: { methods: number; liveMethods: number; banks: number; news: number; events: number }

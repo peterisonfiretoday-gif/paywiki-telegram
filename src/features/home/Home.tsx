@@ -310,8 +310,17 @@ export default function Home() {
 
       <footer className="border-t border-border pt-5 text-[12.5px] leading-relaxed text-muted-foreground">
         <p>
-          Prototype with sample data: {meta.sample.methods} of {meta.catalogue.methods} methods, {meta.sample.banks} of {meta.catalogue.banks} banks and {meta.sample.news} of {meta.catalogue.news} news items, as of{' '}
-          {shortDate(meta.snapshotAt)}. Nothing here talks to the live database.
+          {meta.source === 'live' ? (
+            <>
+              Live from the pay.wiki database: {meta.catalogue.methods} methods, {meta.catalogue.banks} banks and {meta.catalogue.news} news items. Countries,
+              currencies, the glossary, MCC codes and the calendar are a snapshot of {shortDate(meta.snapshotAt)}.
+            </>
+          ) : (
+            <>
+              Prototype with sample data: {meta.sample.methods} of {meta.catalogue.methods} methods, {meta.sample.banks} of {meta.catalogue.banks} banks and{' '}
+              {meta.sample.news} of {meta.catalogue.news} news items, as of {shortDate(meta.snapshotAt)}. Nothing here talks to the live database.
+            </>
+          )}
         </p>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
           <TextLink to="/about">About</TextLink>

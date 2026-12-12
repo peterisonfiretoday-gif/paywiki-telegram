@@ -4,9 +4,11 @@ A Telegram Mini App that mirrors [pay.wiki](https://pay.wiki): the payment-metho
 countries, currencies, the map, news, calendar, service status, glossary, MCC codes, comparisons,
 the inquiry shop, payment-flow requests, the product growth panel and the account area.
 
-It is a **working prototype with sample data and no backend**. Nothing here talks to the live
-database: the catalogue is a bundled snapshot, and everything a reader creates (favourites, cart,
-inquiries, flow requests, growth-panel set-up, profile) is stored on the device.
+It is a **working prototype**. With a publishable key in the build it reads the catalogue live
+from production Supabase (read only, see [Live data](#live-data)) and checks the Telegram sign-in on
+a server ([Telegram sign-in](#telegram-sign-in)). Without one, or when the database cannot be reached,
+it runs on a bundled snapshot. Everything a reader creates (favourites, cart, inquiries, flow
+requests, growth-panel set-up, profile) is still stored on the device.
 
 ## Stack
 
@@ -30,8 +32,8 @@ inquiries, flow requests, growth-panel set-up, profile) is stored on the device.
 - **CloudStorage** mirror for settings and favourites, so they follow the account across devices.
 - **Add to home screen**, **LocationManager** ("My market" on the map), share via `t.me/share`,
   **deep links** (`?startapp=<base64url path>` opens the named screen).
-- Identity: the Telegram user (`initDataUnsafe.user`) is the account. A real backend must verify
-  `initData` server-side (HMAC) before trusting it; the prototype has no server.
+- Identity: the Telegram user is the account. The signed `initData` is verified server-side by the
+  `telegram-auth` Edge Function; Settings shows the result.
 
 Every call is version-gated, so the same build runs in an older Telegram client and in a plain browser.
 
@@ -41,6 +43,7 @@ Every call is version-gated, so the same build runs in an older Telegram client 
 npm install
 npm run dev        # http://localhost:5273
 npm run build      # typecheck + static build in dist/
+npm test           # unit tests (initData check, live mappers)
 ```
 
 The build is fully static (`base: './'`, hash routing): it can be served from any HTTPS host or
@@ -51,23 +54,69 @@ menu-button URL in BotFather. Optional build-time variables for share links:
 VITE_TG_BOT=<bot username> VITE_TG_APP=<mini app short name> npm run build
 ```
 
+## Live data
+
+Production only: the project ref `leogifisvllxdauikfjg` is fixed in `src/lib/live/config.ts`, so a
+build cannot point at the test project.
+
+| Dataset | Source |
+| --- | --- |
+| Payment methods, banks, bank ↔ method links | `public.payment_methods` (named columns only), `banks`, `bank_payment_methods` |
+| News | `public.news_articles` (published), `news_article_payment_methods` |
+| Exchange rates | `public.exchange_rates`, latest row per currency |
+| Service status | `outage.entities`, `entity_status`, `incidents` (open + last 200 resolved), `upstreams` |
+| Country method and bank counts | recounted from the live catalogue |
+| Countries, currencies, glossary, MCC, calendar, comparisons, flows, pages | bundled snapshot (the site builds these in code) |
+
+The app calls the Data API directly with the publishable key; Row Level Security and the column
+grants decide what it can read, exactly as for pay.wiki itself. No writes. A record that is also in
+the snapshot keeps the fields the site derives in code (related methods, comparisons, flows, news
+chips); new records get plain defaults and load their icon from pay.wiki. Any failed request falls
+back to the snapshot for that dataset, and Settings / the home footer say which source is in use.
+
+```bash
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_… npm run build   # live
+VITE_LIVE_DATA=off npm run build                               # force the snapshot
+```
+
+For GitHub Pages, set the repository variable `VITE_SUPABASE_PUBLISHABLE_KEY`
+(Settings → Secrets and variables → Actions → Variables).
+
+## Telegram sign-in
+
+`supabase/functions/telegram-auth` verifies `Telegram.WebApp.initData` with the bot token
+(HMAC-SHA256 with the key `HMAC("WebAppData", bot token)`), refuses data older than 24 hours, and
+returns the verified user plus a one-hour session token (HS256, `TG_SESSION_SECRET`). It reads and
+writes no table. The check itself is `supabase/functions/_shared/telegramInitData.ts`, covered by
+`npm test`.
+
+```bash
+supabase secrets set --project-ref leogifisvllxdauikfjg TELEGRAM_BOT_TOKEN=… TG_SESSION_SECRET=$(openssl rand -hex 32)
+supabase functions deploy telegram-auth --no-verify-jwt --project-ref leogifisvllxdauikfjg
+```
+
+Optional: `TG_ALLOWED_ORIGINS` (comma-separated) limits CORS to the Mini App's origin.
+
 ## Layout
 
 ```
 src/
   tg/telegram.ts        Telegram wrapper: back stack, bottom buttons, haptics, theme, storage, deep links
-  lib/                  data loaders, local store ("backend"), search, domain rules ported from the site
+  lib/                  data loaders, local store, session, search, domain rules ported from the site
+  lib/live/             read-only Data API client and row → app mappers (production Supabase)
   ui/                   shared kit: page, sections, rows, chips, sheets, facet filters, forms, toasts
   app/                  shell (header, tab bar, action bar) and the router
   features/<section>/   one folder per site section, each with its own routes.tsx
+supabase/functions/    telegram-auth Edge Function and the shared initData check
+tests/                  node:test unit tests (npm test)
 public/
-  data/                 sample datasets + static pages exported from the site
+  data/                 snapshot datasets + static pages exported from the site
   payment-methods/, banks/, flags/, geo/   logos, flags and country shapes
 ```
 
-## Data
+## Snapshot data
 
-The data is a **sample of a snapshot taken on 2026-11-18**, rebuilt offline from a local build
+The bundled data is a **sample of a snapshot taken on 2026-11-18**, rebuilt offline from a local build
 cache of the site (no database connection):
 
 - 230 of 593 payment methods (top 180 by popularity, every discontinued one, plus linked ones)
